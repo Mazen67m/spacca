@@ -1,7 +1,6 @@
 'use client';
 
 import * as React from 'react';
-import { useForm } from 'react-form'; // wait, project has react-hook-form
 import { signInWithEmail } from '@/lib/actions/auth';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';

@@ -71,7 +71,7 @@ export async function createOrder(payload: CreateOrderPayload): Promise<CreateOr
     'unknown';
 
   if (clientIp !== 'unknown') {
-    const windowStart = new Date(Date.now() - 30 * 60 * 1000).toISOString();
+    const windowStart = new Date(Date.now() - 10 * 60 * 1000).toISOString();
     const { count } = await supabase
       .from('orders')
       .select('id', { count: 'exact', head: true })
@@ -82,7 +82,7 @@ export async function createOrder(payload: CreateOrderPayload): Promise<CreateOr
     if ((count ?? 0) > 0) {
       return {
         success: false,
-        error: 'You already have an active order. Please wait 30 minutes before placing another order.',
+        error: 'You already have an active order. Please wait 10 minutes before placing another order.',
       };
     }
   }

@@ -50,7 +50,7 @@ export async function fetchRiderOrderSummaries(): Promise<RiderOrderSummary[]> {
     .gte('created_at', today.toISOString())
     .not('status', 'in', '("cancelled","pending")');
 
-  const ordersByRider: Record<string, typeof orders> = {};
+  const ordersByRider: Record<string, NonNullable<typeof orders>> = {};
   (orders || []).forEach(o => {
     if (!ordersByRider[o.delivery_personnel_id]) ordersByRider[o.delivery_personnel_id] = [];
     ordersByRider[o.delivery_personnel_id].push(o);

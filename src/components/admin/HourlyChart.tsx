@@ -64,8 +64,8 @@ export function HourlyChart({ orders }: HourlyChartProps) {
         />
         <Tooltip
           contentStyle={{ fontSize: 13, borderRadius: 8, border: '1px solid #e7e5e4' }}
-          formatter={(value: any, name: string) =>
-            name === 'Revenue' ? [`$${value}`, name] : [value, name]
+          formatter={(value: any, name: any) =>
+            String(name) === 'Revenue' ? [`$${value}`, name] : [value, name]
           }
         />
         <Legend wrapperStyle={{ fontSize: 13 }} />
