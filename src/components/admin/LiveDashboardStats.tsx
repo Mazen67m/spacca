@@ -37,22 +37,33 @@ export function LiveDashboardStats({ initialStats }: Props) {
     const orders = ordersRes.data || [];
     const riders = ridersRes.data || [];
 
-    const delivered = orders.filter(o => o.status === 'delivered');
+    const delivered = orders.filter((o: any) => o.status === 'delivered');
     setStats({
       totalOrders: orders.length,
-      revenue: delivered.reduce((s, o) => s + (o.total_price || 0), 0),
-      pendingCount: orders.filter(o => o.status === 'pending').length,
-      activeRiders: riders.filter(r => r.current_status !== 'offline').length,
+      revenue: delivered.reduce((s: number, o: any) => s + (o.total_price || 0), 0),
+      pendingCount: orders.filter((o: any) => o.status === 'pending').length,
+      activeRiders: riders.filter((r: any) => r.current_status !== 'offline').length,
     });
   }, []);
 
   useEffect(() => {
     const supabase = createSupabaseBrowserClient();
+    let pollTimer: ReturnType<typeof setInterval> | null = null;
 
-    // Polling fallback: recalculate every 15 s regardless of Realtime events
-    const pollTimer = setInterval(() => recalculate(), 15_000);
+    const startPolling = () => {
+      if (pollTimer) return;
+      pollTimer = setInterval(() => recalculate(), 15_000);
+    };
 
-    // Subscribe to order / rider changes → recalculate stats live
+    const stopPolling = () => {
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+    };
+
+    startPolling();
+
     const channel = supabase
       .channel('dashboard-stats')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, () => {
@@ -61,10 +72,16 @@ export function LiveDashboardStats({ initialStats }: Props) {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'delivery_personnel' }, () => {
         recalculate();
       })
-      .subscribe();
+      .subscribe((status: string) => {
+        if (status === 'SUBSCRIBED') {
+          stopPolling();
+        } else if (status === 'CHANNEL_ERROR' || status === 'CLOSED') {
+          startPolling();
+        }
+      });
 
     return () => {
-      clearInterval(pollTimer);
+      stopPolling();
       supabase.removeChannel(channel);
     };
   }, [recalculate]);
@@ -74,33 +91,29 @@ export function LiveDashboardStats({ initialStats }: Props) {
       label: "Today's Orders",
       value: stats.totalOrders.toString(),
       icon: ShoppingBag,
-      color: 'text-brand-secondary',
-      bg: 'bg-green-50',
-      iconBg: 'bg-green-100',
+      accentColor: '#16A34A',
+      glowColor: 'rgba(22,163,74,0.12)',
     },
     {
       label: "Today's Revenue",
-      value: `$${stats.revenue.toFixed(2)}`,
+      value: `L.E. ${stats.revenue.toFixed(2)}`,
       icon: DollarSign,
-      color: 'text-brand-primary',
-      bg: 'bg-red-50',
-      iconBg: 'bg-red-100',
+      accentColor: '#311B92',
+      glowColor: 'rgba(49,27,146,0.12)',
     },
     {
       label: 'Pending Orders',
       value: stats.pendingCount.toString(),
       icon: Clock,
-      color: stats.pendingCount > 0 ? 'text-amber-600' : 'text-stone-500',
-      bg: stats.pendingCount > 0 ? 'bg-amber-50' : 'bg-stone-50',
-      iconBg: stats.pendingCount > 0 ? 'bg-amber-100' : 'bg-stone-100',
+      accentColor: stats.pendingCount > 0 ? '#E53935' : 'rgba(26,35,126,0.5)',
+      glowColor: stats.pendingCount > 0 ? 'rgba(229,57,53,0.12)' : 'transparent',
     },
     {
       label: 'Active Riders',
       value: stats.activeRiders.toString(),
       icon: Bike,
-      color: 'text-blue-600',
-      bg: 'bg-blue-50',
-      iconBg: 'bg-blue-100',
+      accentColor: '#311B92',
+      glowColor: 'rgba(49,27,146,0.12)',
     },
   ];
 
@@ -109,17 +122,37 @@ export function LiveDashboardStats({ initialStats }: Props) {
       {tiles.map((tile) => {
         const Icon = tile.icon;
         return (
-          <div key={tile.label} className={`rounded-xl ${tile.bg} border border-stone-200/80 p-4 transition-all`}>
+          <div
+            key={tile.label}
+            className="rounded-xl p-4 transition-all"
+            style={{
+              background: '#FFFFFF',
+              border: '1.5px solid rgba(49,27,146,0.15)',
+              boxShadow: '0 4px 16px rgba(49,27,146,0.05)',
+            }}
+          >
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-medium text-stone-500">{tile.label}</span>
-              <div className={`rounded-lg ${tile.iconBg} p-1.5`}>
-                <Icon className={`h-3.5 w-3.5 ${tile.color}`} />
+              <span className="text-xs font-bold" style={{ color: '#1A237E', fontFamily: 'Inter, sans-serif' }}>
+                {tile.label}
+              </span>
+              <div className="rounded-lg p-1.5" style={{ background: tile.glowColor }}>
+                <Icon className="h-4 w-4" style={{ color: tile.accentColor }} />
               </div>
             </div>
-            <div className={`text-2xl font-bold tabular-nums ${tile.color}`}>{tile.value}</div>
+            <div
+              className="text-2xl font-bold tabular-nums"
+              style={{
+                color: tile.accentColor,
+                fontFamily: 'Fredoka One, sans-serif',
+                fontSize: 22,
+              }}
+            >
+              {tile.value}
+            </div>
           </div>
         );
       })}
     </div>
   );
 }
+

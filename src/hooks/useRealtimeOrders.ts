@@ -17,10 +17,16 @@ async function fetchActiveOrders(): Promise<OrderWithDelivery[]> {
   return (data as OrderWithDelivery[]) || [];
 }
 
-export function useRealtimeOrders(initialOrders: OrderWithDelivery[]) {
+export type RealtimeStatus = 'connecting' | 'live' | 'polling' | 'error';
+
+export function useRealtimeOrders(initialOrders: OrderWithDelivery[]): {
+  orders: OrderWithDelivery[];
+  realtimeStatus: RealtimeStatus;
+} {
   // Seed state only on first mount; don't let initialOrders changes reset subscriptions
   const seeded = useRef(false);
   const [orders, setOrders] = useState<OrderWithDelivery[]>(() => initialOrders);
+  const [realtimeStatus, setRealtimeStatus] = useState<RealtimeStatus>('connecting');
 
   useEffect(() => {
     if (!seeded.current) {
@@ -31,18 +37,30 @@ export function useRealtimeOrders(initialOrders: OrderWithDelivery[]) {
 
   useEffect(() => {
     const supabase = createSupabaseBrowserClient();
+    let pollTimer: ReturnType<typeof setInterval> | null = null;
 
-    // ── Polling fallback ──────────────────────────────────────────────────────
-    // Runs every POLL_INTERVAL_MS so the board is always fresh regardless of
-    // whether the Realtime channel is active.
-    const pollTimer = setInterval(async () => {
-      try {
-        const fresh = await fetchActiveOrders();
-        setOrders(fresh);
-      } catch {
-        // Silently ignore poll errors
+    const startPolling = () => {
+      setRealtimeStatus('polling');
+      if (pollTimer) return;
+      pollTimer = setInterval(async () => {
+        try {
+          const fresh = await fetchActiveOrders();
+          setOrders(fresh);
+        } catch {
+          // Silently ignore poll errors
+        }
+      }, POLL_INTERVAL_MS);
+    };
+
+    const stopPolling = () => {
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
       }
-    }, POLL_INTERVAL_MS);
+    };
+
+    // Start polling until we are confirmed subscribed
+    startPolling();
 
     // ── Realtime subscription ─────────────────────────────────────────────────
     const channel = supabase
@@ -50,7 +68,7 @@ export function useRealtimeOrders(initialOrders: OrderWithDelivery[]) {
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'orders' },
-        async (payload) => {
+        async (payload: any) => {
           if (payload.eventType === 'INSERT') {
             // Fetch the full row (with delivery_personnel joined) for new orders
             const { data } = await supabase
@@ -92,13 +110,24 @@ export function useRealtimeOrders(initialOrders: OrderWithDelivery[]) {
           }
         }
       )
-      .subscribe();
+      .subscribe((status: string) => {
+        if (status === 'SUBSCRIBED') {
+          stopPolling();
+          setRealtimeStatus('live');
+        } else if (status === 'CHANNEL_ERROR') {
+          setRealtimeStatus('error');
+          startPolling();
+        } else if (status === 'CLOSED') {
+          setRealtimeStatus('polling');
+          startPolling();
+        }
+      });
 
     return () => {
-      clearInterval(pollTimer);
+      stopPolling();
       supabase.removeChannel(channel);
     };
   }, []); // ← empty deps: subscribe once, never torn down
 
-  return orders;
+  return { orders, realtimeStatus };
 }
