@@ -99,11 +99,12 @@ export async function createOrder(payload: CreateOrderPayload): Promise<CreateOr
   }
 
 
-  // Server-side price calculation
-  const subtotal = payload.items.reduce(
-    (sum, item) => sum + item.base_price * item.qty,
-    0
-  );
+  // Server-side price calculation (includes variation deltas + addon prices)
+  const subtotal = payload.items.reduce((sum, item) => {
+    const varDelta = item.variation_price_delta ?? 0;
+    const addonSum = (item.selected_addons ?? []).reduce((a, b) => a + b.price, 0);
+    return sum + (item.base_price + varDelta + addonSum) * item.qty;
+  }, 0);
 
   const discountTotal = payload.items.reduce(
     (sum, item) =>
@@ -117,17 +118,23 @@ export async function createOrder(payload: CreateOrderPayload): Promise<CreateOr
     return { success: false, error: 'Order total must be greater than zero.' };
   }
 
-  // Format items for JSONB
-  const orderItems = payload.items.map((item) => ({
-    id: item.id,
-    name: item.name,
-    qty: item.qty,
-    base_price: item.base_price,
-    discount: (item.base_price * item.discount_percentage) / 100,
-    final_price:
-      item.base_price -
-      (item.base_price * item.discount_percentage) / 100,
-  }));
+  // Format items for JSONB — embed variation + add-on details so kitchen sees customisations
+  const orderItems = payload.items.map((item) => {
+    const varDelta = item.variation_price_delta ?? 0;
+    const addonSum = (item.selected_addons ?? []).reduce((a, b) => a + b.price, 0);
+    const unitPrice = item.base_price + varDelta + addonSum;
+    const unitDiscount = (item.base_price * item.discount_percentage) / 100;
+    return {
+      id: item.id,
+      name: item.name,
+      qty: item.qty,
+      base_price: item.base_price,
+      discount: unitDiscount,
+      final_price: unitPrice - unitDiscount,
+      selected_variation: item.selected_variation ?? null,
+      selected_addons: item.selected_addons ?? [],
+    };
+  });
 
   const orderNumber = generateOrderNumber();
 

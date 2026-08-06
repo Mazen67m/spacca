@@ -61,7 +61,7 @@ export default async function AdminDashboardPage() {
             Shift active since {shiftStartedAt}
           </span>
           <span className="ml-auto text-xs text-green-600">
-            Opening cash: ${activeShift.opening_cash.toFixed(2)}
+            Opening cash: L.E. {activeShift.opening_cash.toFixed(2)}
           </span>
         </div>
       )}

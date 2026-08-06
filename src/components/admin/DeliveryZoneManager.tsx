@@ -61,12 +61,12 @@ export function DeliveryZoneManager({ initialZones }: Props) {
 
   return (
     <>
-      <div className="rounded-xl border border-stone-200 bg-white shadow-sm">
+      <div className="rounded-xl border bg-white shadow-sm" style={{ borderColor: 'rgba(49,27,146,0.15)' }}>
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-stone-200 p-4">
+        <div className="flex items-center justify-between border-b p-4" style={{ borderColor: 'rgba(49,27,146,0.12)' }}>
           <div className="flex items-center gap-2">
-            <MapPin className="h-5 w-5 text-brand-primary" />
-            <h2 className="font-semibold text-stone-900">Delivery Zones & Fees</h2>
+            <MapPin className="h-5 w-5" style={{ color: '#311B92' }} />
+            <h2 className="font-bold text-lg" style={{ color: '#311B92', fontFamily: 'Fredoka One, sans-serif' }}>Delivery Zones & Fees</h2>
           </div>
           <Button size="sm" onClick={() => setShowAddForm(v => !v)}>
             <Plus className="mr-1 h-4 w-4" /> Add Zone
@@ -75,10 +75,10 @@ export function DeliveryZoneManager({ initialZones }: Props) {
 
         {/* Add Form */}
         {showAddForm && (
-          <form onSubmit={handleAdd} className="border-b border-stone-100 bg-stone-50 p-4">
+          <form onSubmit={handleAdd} className="border-b p-4" style={{ background: '#F9F9F9', borderColor: 'rgba(49,27,146,0.12)' }}>
             <div className="flex items-end gap-3">
               <Input name="name" label="Zone Name" placeholder="e.g. City Center" required className="flex-1" />
-              <Input name="fee" type="number" step="0.01" min="0" label="Fee ($)" placeholder="5.00" required className="w-32" />
+              <Input name="fee" type="number" step="0.01" min="0" label="Fee (L.E.)" placeholder="5.00" required className="w-32" />
               <Button type="submit" isLoading={isLoading} className="mb-0.5">Save</Button>
               <Button type="button" variant="ghost" onClick={() => setShowAddForm(false)} className="mb-0.5">Cancel</Button>
             </div>
@@ -86,15 +86,15 @@ export function DeliveryZoneManager({ initialZones }: Props) {
         )}
 
         {/* Zone List */}
-        <div className="divide-y divide-stone-100">
+        <div className="divide-y" style={{ borderColor: 'rgba(49,27,146,0.08)' }}>
           {initialZones.length === 0 && !showAddForm && (
-            <div className="p-8 text-center text-stone-400 text-sm">
+            <div className="p-8 text-center text-xs font-semibold" style={{ color: 'rgba(26,35,126,0.5)' }}>
               No delivery zones yet. Add one to get started.
             </div>
           )}
 
           {initialZones.map(zone => (
-            <div key={zone.id} className="flex items-center gap-4 px-4 py-3">
+            <div key={zone.id} className="flex items-center gap-4 px-4 py-3 hover:bg-[rgba(49,27,146,0.03)] transition-colors">
               {editingId === zone.id ? (
                 <form onSubmit={(e) => handleUpdate(zone.id, e)} className="flex items-end gap-3 flex-1">
                   <Input name="name" defaultValue={zone.name} required className="flex-1" />
@@ -105,9 +105,9 @@ export function DeliveryZoneManager({ initialZones }: Props) {
               ) : (
                 <>
                   <div className="flex-1">
-                    <span className="font-medium text-stone-900">{zone.name}</span>
+                    <span className="font-bold" style={{ color: '#1A237E' }}>{zone.name}</span>
                   </div>
-                  <span className="text-sm font-semibold text-brand-primary">${zone.fee.toFixed(2)}</span>
+                  <span className="text-sm font-bold" style={{ color: '#311B92' }}>L.E. {zone.fee.toFixed(2)}</span>
                   <button onClick={() => handleToggle(zone.id, zone.is_active)} className="hover:opacity-75 transition-opacity">
                     {zone.is_active
                       ? <Badge variant="success"><CheckCircle2 className="mr-1 h-3 w-3" />Active</Badge>
@@ -116,7 +116,7 @@ export function DeliveryZoneManager({ initialZones }: Props) {
                   </button>
                   <div className="flex gap-1">
                     <Button variant="ghost" size="sm" onClick={() => setEditingId(zone.id)}><Edit2 className="h-4 w-4" /></Button>
-                    <Button variant="ghost" size="sm" className="text-red-600 hover:bg-red-50" onClick={() => setDeleteTarget(zone.id)}><Trash2 className="h-4 w-4" /></Button>
+                    <Button variant="ghost" size="sm" style={{ color: '#E53935' }} onClick={() => setDeleteTarget(zone.id)}><Trash2 className="h-4 w-4" /></Button>
                   </div>
                 </>
               )}
@@ -137,3 +137,4 @@ export function DeliveryZoneManager({ initialZones }: Props) {
     </>
   );
 }
+

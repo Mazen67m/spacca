@@ -44,7 +44,7 @@ export function HourlyChart({ orders }: HourlyChartProps) {
 
   if (orders.length === 0) {
     return (
-      <div className="flex h-64 items-center justify-center text-stone-400 text-sm">
+      <div className="flex h-64 items-center justify-center text-xs font-semibold" style={{ color: 'rgba(26,35,126,0.5)' }}>
         No order data for this shift.
       </div>
     );
@@ -53,25 +53,26 @@ export function HourlyChart({ orders }: HourlyChartProps) {
   return (
     <ResponsiveContainer width="100%" height={280}>
       <BarChart data={trimmed} margin={{ top: 5, right: 30, left: 0, bottom: 5 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="#e7e5e4" />
-        <XAxis dataKey="hour" tick={{ fontSize: 12, fill: '#78716c' }} />
-        <YAxis yAxisId="left" tick={{ fontSize: 12, fill: '#78716c' }} allowDecimals={false} />
+        <CartesianGrid strokeDasharray="3 3" stroke="rgba(49,27,146,0.1)" />
+        <XAxis dataKey="hour" tick={{ fontSize: 12, fill: '#1A237E' }} />
+        <YAxis yAxisId="left" tick={{ fontSize: 12, fill: '#1A237E' }} allowDecimals={false} />
         <YAxis
           yAxisId="right"
           orientation="right"
-          tick={{ fontSize: 12, fill: '#78716c' }}
-          tickFormatter={v => `$${v}`}
+          tick={{ fontSize: 12, fill: '#1A237E' }}
+          tickFormatter={v => `L.E. ${v}`}
         />
         <Tooltip
-          contentStyle={{ fontSize: 13, borderRadius: 8, border: '1px solid #e7e5e4' }}
+          contentStyle={{ fontSize: 13, borderRadius: 12, border: '1.5px solid rgba(49,27,146,0.18)', background: '#FFFFFF', color: '#1A237E' }}
           formatter={(value: any, name: any) =>
-            String(name) === 'Revenue' ? [`$${value}`, name] : [value, name]
+            String(name) === 'Revenue' ? [`L.E. ${value}`, name] : [value, name]
           }
         />
-        <Legend wrapperStyle={{ fontSize: 13 }} />
-        <Bar yAxisId="left" dataKey="Orders" fill="#e32322" radius={[4, 4, 0, 0]} maxBarSize={48} />
-        <Bar yAxisId="right" dataKey="Revenue" fill="#009246" radius={[4, 4, 0, 0]} maxBarSize={48} />
+        <Legend wrapperStyle={{ fontSize: 13, fontWeight: 700, color: '#311B92' }} />
+        <Bar yAxisId="left" dataKey="Orders" fill="#311B92" radius={[6, 6, 0, 0]} maxBarSize={48} />
+        <Bar yAxisId="right" dataKey="Revenue" fill="#FFD54F" radius={[6, 6, 0, 0]} maxBarSize={48} />
       </BarChart>
     </ResponsiveContainer>
   );
 }
+

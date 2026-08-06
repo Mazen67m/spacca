@@ -1,13 +1,18 @@
 import { createBrowserClient } from '@supabase/ssr';
 
+let client: ReturnType<typeof createBrowserClient> | undefined;
+
 /**
  * Supabase client for use in Client Components ('use client').
- * Used for real-time subscriptions and client-side auth interactions.
- * Call once per component — memoize with useMemo if needed.
+ * Caches and returns a singleton instance to prevent WebSocket socket leaks and memory exhaustion.
  */
 export function createSupabaseBrowserClient() {
-  return createBrowserClient(
+  if (client) return client;
+
+  client = createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
   );
+
+  return client;
 }

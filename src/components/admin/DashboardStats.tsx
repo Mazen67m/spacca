@@ -13,33 +13,29 @@ export function DashboardStats({ totalOrders, revenue, pendingCount, activeRider
       label: "Today's Orders",
       value: totalOrders.toString(),
       icon: ShoppingBag,
-      color: 'text-brand-secondary',
-      bg: 'bg-green-50',
-      iconBg: 'bg-green-100',
+      accentColor: '#16A34A',
+      glowColor: 'rgba(22,163,74,0.12)',
     },
     {
       label: "Today's Revenue",
-      value: `$${revenue.toFixed(2)}`,
+      value: `L.E. ${revenue.toFixed(2)}`,
       icon: DollarSign,
-      color: 'text-brand-primary',
-      bg: 'bg-red-50',
-      iconBg: 'bg-red-100',
+      accentColor: '#311B92',
+      glowColor: 'rgba(49,27,146,0.12)',
     },
     {
       label: 'Pending Orders',
       value: pendingCount.toString(),
       icon: Clock,
-      color: pendingCount > 0 ? 'text-amber-600' : 'text-stone-500',
-      bg: pendingCount > 0 ? 'bg-amber-50' : 'bg-stone-50',
-      iconBg: pendingCount > 0 ? 'bg-amber-100' : 'bg-stone-100',
+      accentColor: pendingCount > 0 ? '#E53935' : 'rgba(26,35,126,0.5)',
+      glowColor: pendingCount > 0 ? 'rgba(229,57,53,0.12)' : 'rgba(26,35,126,0.06)',
     },
     {
       label: 'Active Riders',
       value: activeRiders.toString(),
       icon: Bike,
-      color: 'text-blue-600',
-      bg: 'bg-blue-50',
-      iconBg: 'bg-blue-100',
+      accentColor: '#311B92',
+      glowColor: 'rgba(49,27,146,0.12)',
     },
   ];
 
@@ -48,17 +44,43 @@ export function DashboardStats({ totalOrders, revenue, pendingCount, activeRider
       {stats.map((stat) => {
         const Icon = stat.icon;
         return (
-          <div key={stat.label} className={`rounded-xl ${stat.bg} border border-stone-200/80 p-4`}>
+          <div
+            key={stat.label}
+            className="rounded-xl p-4"
+            style={{
+              background: '#FFFFFF',
+              border: '1.5px solid rgba(49,27,146,0.15)',
+              boxShadow: '0 4px 16px rgba(49,27,146,0.05)',
+            }}
+          >
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-medium text-stone-500">{stat.label}</span>
-              <div className={`rounded-lg ${stat.iconBg} p-1.5`}>
-                <Icon className={`h-3.5 w-3.5 ${stat.color}`} />
+              <span
+                className="text-xs font-bold"
+                style={{ color: '#1A237E', fontFamily: 'Inter, sans-serif' }}
+              >
+                {stat.label}
+              </span>
+              <div
+                className="rounded-lg p-1.5"
+                style={{ background: stat.glowColor }}
+              >
+                <Icon className="h-4 w-4" style={{ color: stat.accentColor }} />
               </div>
             </div>
-            <div className={`text-2xl font-bold ${stat.color}`}>{stat.value}</div>
+            <div
+              className="text-2xl font-bold"
+              style={{
+                color: stat.accentColor,
+                fontFamily: 'Fredoka One, sans-serif',
+                fontSize: 22,
+              }}
+            >
+              {stat.value}
+            </div>
           </div>
         );
       })}
     </div>
   );
 }
+

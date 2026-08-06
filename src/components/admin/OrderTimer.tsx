@@ -41,13 +41,14 @@ export function OrderTimer({ createdAt }: OrderTimerProps) {
   return (
     <span
       className={cn(
-        'font-mono text-sm font-medium',
-        urgency === 'critical' && 'text-red-600',
-        urgency === 'warning' && 'text-yellow-600',
-        urgency === 'normal' && 'text-stone-500'
+        'font-mono text-xs font-bold px-2 py-0.5 rounded-full',
+        urgency === 'critical' && 'bg-red-100 text-[#E53935]',
+        urgency === 'warning' && 'bg-amber-100 text-amber-800',
+        urgency === 'normal' && 'bg-[rgba(49,27,146,0.08)] text-[#311B92]'
       )}
     >
-      {elapsed}
+      ⏱ {elapsed}
     </span>
   );
 }
+

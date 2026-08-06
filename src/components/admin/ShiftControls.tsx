@@ -84,12 +84,12 @@ export function ShiftControls({ activeShift, orderStats }: ShiftControlsProps) {
   if (!activeShift) {
     return (
       <>
-        <div className="rounded-2xl border-2 border-amber-200 bg-amber-50 p-6">
+        <div className="rounded-2xl border-2 p-6" style={{ background: '#FFD54F', borderColor: '#FFC107' }}>
           <div className="mb-4 flex items-center gap-3">
-            <AlertTriangle className="h-6 w-6 text-amber-500" />
+            <AlertTriangle className="h-6 w-6" style={{ color: '#311B92' }} />
             <div>
-              <h2 className="text-lg font-bold text-amber-900">No Active Shift</h2>
-              <p className="text-sm text-amber-700">Orders cannot be accepted until you start a shift.</p>
+              <h2 className="text-xl font-bold" style={{ color: '#311B92', fontFamily: 'Fredoka One, sans-serif' }}>No Active Shift</h2>
+              <p className="text-sm font-semibold" style={{ color: '#311B92' }}>Orders cannot be accepted until you start a shift.</p>
             </div>
           </div>
 
@@ -100,7 +100,7 @@ export function ShiftControls({ activeShift, orderStats }: ShiftControlsProps) {
                 type="number"
                 step="0.01"
                 min="0"
-                label="Opening Cash ($)"
+                label="Opening Cash (L.E.)"
                 placeholder="0.00"
                 required
               />
@@ -127,37 +127,37 @@ export function ShiftControls({ activeShift, orderStats }: ShiftControlsProps) {
 
   return (
     <>
-      <div className="rounded-2xl border-2 border-green-200 bg-green-50 p-6">
+      <div className="rounded-2xl border-2 p-6" style={{ background: '#FFFFFF', borderColor: 'rgba(49,27,146,0.18)', boxShadow: '0 4px 16px rgba(49,27,146,0.06)' }}>
         <div className="mb-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <CheckCircle2 className="h-6 w-6 text-green-500" />
+            <CheckCircle2 className="h-6 w-6" style={{ color: '#16A34A' }} />
             <div>
-              <h2 className="text-lg font-bold text-green-900">Shift Active</h2>
-              <p className="text-sm text-green-700">Started at {startedTime} — Opening cash: ${activeShift.opening_cash.toFixed(2)}</p>
+              <h2 className="text-xl font-bold" style={{ color: '#311B92', fontFamily: 'Fredoka One, sans-serif' }}>Shift Active</h2>
+              <p className="text-sm font-semibold" style={{ color: 'rgba(26,35,126,0.7)' }}>Started at {startedTime} — Opening cash: L.E. {activeShift.opening_cash.toFixed(2)}</p>
             </div>
           </div>
           {orderStats && (
             <div className="hidden sm:flex gap-6 text-center">
               <div>
-                <div className="text-2xl font-bold text-stone-900">{orderStats.count}</div>
-                <div className="text-xs text-stone-500">Orders</div>
+                <div className="text-2xl font-bold" style={{ color: '#1A237E', fontFamily: 'Fredoka One, sans-serif' }}>{orderStats.count}</div>
+                <div className="text-xs font-semibold" style={{ color: 'rgba(26,35,126,0.6)' }}>Orders</div>
               </div>
               <div>
-                <div className="text-2xl font-bold text-brand-primary">${orderStats.revenue.toFixed(2)}</div>
-                <div className="text-xs text-stone-500">Revenue</div>
+                <div className="text-2xl font-bold" style={{ color: '#311B92', fontFamily: 'Fredoka One, sans-serif' }}>L.E. {orderStats.revenue.toFixed(2)}</div>
+                <div className="text-xs font-semibold" style={{ color: 'rgba(26,35,126,0.6)' }}>Revenue</div>
               </div>
             </div>
           )}
         </div>
 
-        <form onSubmit={handleEndShift} className="mt-4 border-t border-green-200 pt-4 space-y-4">
+        <form onSubmit={handleEndShift} className="mt-4 border-t pt-4 space-y-4" style={{ borderColor: 'rgba(49,27,146,0.12)' }}>
           <div className="grid grid-cols-2 gap-4">
             <Input
               name="closing_cash"
               type="number"
               step="0.01"
               min="0"
-              label="Closing Cash ($)"
+              label="Closing Cash (L.E.)"
               placeholder="0.00"
               required
             />
@@ -181,3 +181,4 @@ export function ShiftControls({ activeShift, orderStats }: ShiftControlsProps) {
     </>
   );
 }
+

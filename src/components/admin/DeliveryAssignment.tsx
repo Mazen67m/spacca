@@ -22,7 +22,6 @@ export function DeliveryAssignment({ isOpen, onClose, orderId }: Props) {
     if (isOpen) {
       const fetchRiders = async () => {
         const supabase = createSupabaseBrowserClient();
-        // Fetch ALL active riders — a rider can carry multiple orders
         const { data: riderData } = await supabase
           .from('delivery_personnel')
           .select('*')
@@ -32,7 +31,6 @@ export function DeliveryAssignment({ isOpen, onClose, orderId }: Props) {
 
         if (!riderData) { setRiders([]); return; }
 
-        // Count active orders per rider
         const { data: orderData } = await supabase
           .from('orders')
           .select('delivery_personnel_id')
@@ -46,7 +44,7 @@ export function DeliveryAssignment({ isOpen, onClose, orderId }: Props) {
           }
         });
 
-        setRiders(riderData.map(r => ({ ...r, activeOrders: orderCounts[r.id] || 0 })));
+        setRiders(riderData.map((r: any) => ({ ...r, activeOrders: orderCounts[r.id] || 0 })));
       };
       fetchRiders();
     } else {
@@ -72,9 +70,9 @@ export function DeliveryAssignment({ isOpen, onClose, orderId }: Props) {
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Assign Delivery Rider">
       <div className="space-y-4">
-        <p className="text-xs text-stone-500">Riders can carry multiple orders simultaneously.</p>
+        <p className="text-xs font-semibold" style={{ color: 'rgba(26,35,126,0.6)' }}>Riders can carry multiple orders simultaneously.</p>
         {riders.length === 0 ? (
-          <div className="rounded-md bg-yellow-50 p-4 text-sm text-yellow-800 border border-yellow-200">
+          <div className="rounded-xl p-4 text-sm font-semibold border" style={{ background: '#FFD54F', color: '#311B92', borderColor: '#FFC107' }}>
             No active riders found. Go to the Deliveries page and make sure riders are active and not set to Offline.
           </div>
         ) : (
@@ -82,9 +80,11 @@ export function DeliveryAssignment({ isOpen, onClose, orderId }: Props) {
             {riders.map((rider) => (
               <label
                 key={rider.id}
-                className={`flex cursor-pointer items-center justify-between rounded-lg border px-4 py-3 transition-colors hover:bg-stone-50 ${
-                  selectedRider === rider.id ? 'border-brand-primary bg-red-50' : 'border-stone-200'
-                }`}
+                className="flex cursor-pointer items-center justify-between rounded-xl border px-4 py-3 transition-colors"
+                style={{
+                  background: selectedRider === rider.id ? 'rgba(49,27,146,0.08)' : '#FFFFFF',
+                  borderColor: selectedRider === rider.id ? '#311B92' : 'rgba(49,27,146,0.18)',
+                }}
               >
                 <div className="flex items-center gap-3">
                   <input
@@ -93,19 +93,20 @@ export function DeliveryAssignment({ isOpen, onClose, orderId }: Props) {
                     value={rider.id}
                     checked={selectedRider === rider.id}
                     onChange={(e) => setSelectedRider(e.target.value)}
-                    className="h-4 w-4 text-brand-primary focus:ring-brand-primary"
+                    className="h-4 w-4"
+                    style={{ accentColor: '#311B92' }}
                   />
                   <div>
-                    <span className="font-medium text-stone-900">{rider.name}</span>
-                    <span className={`ml-2 text-xs font-medium ${
-                      rider.current_status === 'busy' ? 'text-amber-600' : 'text-green-600'
+                    <span className="font-bold text-sm" style={{ color: '#311B92' }}>{rider.name}</span>
+                    <span className={`ml-2 text-xs font-semibold ${
+                      rider.current_status === 'busy' ? 'text-amber-700' : 'text-emerald-700'
                     }`}>
                       • {rider.current_status === 'busy' ? 'On delivery' : 'Available'}
                     </span>
                   </div>
                 </div>
                 {rider.activeOrders > 0 && (
-                  <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-700">
+                  <span className="rounded-full px-2.5 py-0.5 text-xs font-bold" style={{ background: '#FFD54F', color: '#311B92' }}>
                     {rider.activeOrders} active order{rider.activeOrders > 1 ? 's' : ''}
                   </span>
                 )}
@@ -114,8 +115,8 @@ export function DeliveryAssignment({ isOpen, onClose, orderId }: Props) {
           </div>
         )}
 
-        <div className="flex justify-end gap-3 pt-4 border-t border-stone-200">
-          <Button variant="secondary" onClick={onClose} disabled={isLoading}>Cancel</Button>
+        <div className="flex justify-end gap-3 pt-4 border-t" style={{ borderColor: 'rgba(49,27,146,0.12)' }}>
+          <Button variant="ghost" onClick={onClose} disabled={isLoading}>Cancel</Button>
           <Button onClick={handleAssign} disabled={!selectedRider || isLoading} isLoading={isLoading}>
             Assign Delivery
           </Button>
@@ -124,3 +125,4 @@ export function DeliveryAssignment({ isOpen, onClose, orderId }: Props) {
     </Modal>
   );
 }
+

@@ -51,33 +51,33 @@ export function CategoryList({ initialCategories }: CategoryListProps) {
 
   return (
     <>
-      <div className="flex flex-col rounded-xl border border-stone-200 bg-white shadow-sm max-w-4xl">
-        <div className="flex items-center justify-between border-b border-stone-200 p-4">
-          <h2 className="font-semibold text-stone-900">Menu Categories</h2>
+      <div className="flex flex-col rounded-xl border bg-white shadow-sm max-w-4xl" style={{ borderColor: 'rgba(49,27,146,0.15)' }}>
+        <div className="flex items-center justify-between border-b p-4" style={{ borderColor: 'rgba(49,27,146,0.12)' }}>
+          <h2 className="font-bold text-lg" style={{ color: '#311B92', fontFamily: 'Fredoka One, sans-serif' }}>Menu Categories</h2>
           <Button onClick={openAdd}>
             <Plus className="mr-2 h-4 w-4" /> Add Category
           </Button>
         </div>
 
-        <div className="divide-y divide-stone-200">
+        <div className="divide-y" style={{ borderColor: 'rgba(49,27,146,0.08)' }}>
           {initialCategories.length === 0 ? (
-            <div className="p-8 text-center text-stone-400">No categories found.</div>
+            <div className="p-8 text-center text-xs font-semibold" style={{ color: 'rgba(26,35,126,0.5)' }}>No categories found.</div>
           ) : (
             initialCategories.map((cat) => (
-              <div key={cat.id} className="flex items-center p-4 hover:bg-stone-50 transition-colors">
-                <div className="mr-4 text-stone-400 cursor-grab active:cursor-grabbing">
+              <div key={cat.id} className="flex items-center p-4 hover:bg-[rgba(49,27,146,0.03)] transition-colors">
+                <div className="mr-4 cursor-grab active:cursor-grabbing" style={{ color: '#311B92' }}>
                   <GripVertical className="h-5 w-5" />
                 </div>
                 
                 {cat.image_url && (
-                  <div className="mr-4 h-12 w-12 flex-shrink-0 overflow-hidden rounded-md border border-stone-200 bg-stone-100">
+                  <div className="mr-4 h-12 w-12 flex-shrink-0 overflow-hidden rounded-lg border bg-[#F9F9F9]" style={{ borderColor: 'rgba(49,27,146,0.12)' }}>
                     <img src={cat.image_url} alt="" className="h-full w-full object-cover" />
                   </div>
                 )}
                 
                 <div className="flex-1">
-                  <div className="font-medium text-stone-900">{cat.name}</div>
-                  <div className="text-sm text-stone-500">/{cat.slug} • {cat.menu_items?.length || 0} items</div>
+                  <div className="font-bold text-base" style={{ color: '#311B92' }}>{cat.name}</div>
+                  <div className="text-xs font-medium" style={{ color: 'rgba(26,35,126,0.6)' }}>/{cat.slug} • {cat.menu_items?.length || 0} items</div>
                 </div>
 
                 <div className="mx-6">
@@ -97,7 +97,7 @@ export function CategoryList({ initialCategories }: CategoryListProps) {
                   <Button variant="ghost" size="sm" onClick={() => openEdit(cat)}>
                     <Edit2 className="h-4 w-4" />
                   </Button>
-                  <Button variant="ghost" size="sm" className="text-red-600 hover:bg-red-50 hover:text-red-700" onClick={() => setCatToDelete(cat)}>
+                  <Button variant="ghost" size="sm" style={{ color: '#E53935' }} onClick={() => setCatToDelete(cat)}>
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>
@@ -117,8 +117,8 @@ export function CategoryList({ initialCategories }: CategoryListProps) {
         isOpen={!!catToDelete}
         onClose={() => setCatToDelete(null)}
         onConfirm={handleDelete}
-        title="Delete Category"
-        message={`Are you sure you want to delete "${catToDelete?.name}"? Items inside this category will no longer be visible on the menu. This action will only hide the category to preserve historical orders.`}
+        title="Deactivate Category"
+        message={`Are you sure you want to deactivate "${catToDelete?.name}"?`}
         isDestructive
         isLoading={isDeleting}
       />

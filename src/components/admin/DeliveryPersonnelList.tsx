@@ -69,52 +69,53 @@ export function DeliveryPersonnelList({ initialData }: Props) {
 
   return (
     <>
-      <div className="flex flex-col rounded-xl border border-stone-200 bg-white shadow-sm h-full">
-        <div className="flex items-center justify-between border-b border-stone-200 p-4">
-          <h2 className="font-semibold text-stone-900">Riders</h2>
+      <div className="flex flex-col rounded-xl border bg-white shadow-sm h-full" style={{ borderColor: 'rgba(49,27,146,0.15)' }}>
+        <div className="flex items-center justify-between border-b p-4" style={{ borderColor: 'rgba(49,27,146,0.12)' }}>
+          <h2 className="font-bold text-lg" style={{ color: '#311B92', fontFamily: 'Fredoka One, sans-serif' }}>Riders</h2>
           <Button onClick={openAdd}>
             <Plus className="mr-2 h-4 w-4" /> Add Rider
           </Button>
         </div>
 
         <div className="overflow-x-auto flex-1">
-          <table className="w-full text-left text-sm text-stone-600">
-            <thead className="bg-stone-50 text-xs font-medium uppercase tracking-wider text-stone-500 border-b border-stone-200">
+          <table className="w-full text-left text-sm">
+            <thead className="text-xs uppercase tracking-wider border-b" style={{ background: '#F9F9F9', borderColor: 'rgba(49,27,146,0.12)', color: '#311B92' }}>
               <tr>
-                <th className="px-6 py-4">Name</th>
-                <th className="px-6 py-4">Contact</th>
-                <th className="px-6 py-4">Status</th>
-                <th className="px-6 py-4">Actions</th>
+                <th className="px-6 py-4 font-bold">Name</th>
+                <th className="px-6 py-4 font-bold">Contact</th>
+                <th className="px-6 py-4 font-bold">Status</th>
+                <th className="px-6 py-4 font-bold">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-stone-200 bg-white">
+            <tbody className="divide-y bg-white" style={{ borderColor: 'rgba(49,27,146,0.08)' }}>
               {initialData.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="py-8 text-center text-stone-400">
+                  <td colSpan={4} className="py-8 text-center text-xs font-semibold" style={{ color: 'rgba(26,35,126,0.5)' }}>
                     No riders found.
                   </td>
                 </tr>
               ) : (
                 initialData.map((person) => (
-                  <tr key={person.id} className="hover:bg-stone-50 transition-colors">
+                  <tr key={person.id} className="hover:bg-[rgba(49,27,146,0.03)] transition-colors">
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-secondary text-white">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-full text-white" style={{ background: '#311B92' }}>
                           <Bike className="h-5 w-5" />
                         </div>
                         <div>
-                          <div className="font-medium text-stone-900">{person.name}</div>
-                          {!person.is_active && <span className="text-xs text-red-500">Inactive</span>}
+                          <div className="font-bold" style={{ color: '#1A237E' }}>{person.name}</div>
+                          {!person.is_active && <span className="text-xs font-bold" style={{ color: '#E53935' }}>Inactive</span>}
                         </div>
                       </div>
                     </td>
                     <td className="px-6 py-4">
-                      <div>{person.phone || '-'}</div>
-                      <div className="text-xs text-stone-400">{person.email || '-'}</div>
+                      <div className="font-bold" style={{ color: '#1A237E' }}>{person.phone || '-'}</div>
+                      <div className="text-xs font-medium" style={{ color: 'rgba(26,35,126,0.6)' }}>{person.email || '-'}</div>
                     </td>
                     <td className="px-6 py-4">
                       <select
-                        className="rounded border border-stone-300 bg-white px-2 py-1 text-sm outline-none focus:ring-2 focus:ring-brand-primary"
+                        className="rounded border bg-white px-2.5 py-1 text-sm font-bold outline-none focus:ring-2 focus:ring-[#311B92]"
+                        style={{ borderColor: 'rgba(49,27,146,0.2)', color: '#311B92' }}
                         value={person.current_status}
                         onChange={(e) => handleStatusChange(person.id, e.target.value as any)}
                         disabled={person.current_status === 'busy'}
@@ -129,7 +130,7 @@ export function DeliveryPersonnelList({ initialData }: Props) {
                         <Button variant="ghost" size="sm" onClick={() => openEdit(person)}>
                           <Edit2 className="h-4 w-4" />
                         </Button>
-                        <Button variant="ghost" size="sm" className="text-red-600 hover:bg-red-50" onClick={() => setPersonToDelete(person)}>
+                        <Button variant="ghost" size="sm" style={{ color: '#E53935' }} onClick={() => setPersonToDelete(person)}>
                           <Trash2 className="h-4 w-4" />
                         </Button>
                       </div>
@@ -158,13 +159,14 @@ export function DeliveryPersonnelList({ initialData }: Props) {
               name="is_active"
               value="true"
               defaultChecked={editingPerson ? editingPerson.is_active : true}
-              className="h-4 w-4 rounded border-stone-300 text-brand-primary focus:ring-brand-primary"
+              className="h-4 w-4 rounded"
+              style={{ accentColor: '#311B92' }}
             />
-            <span className="text-sm font-medium text-stone-900">Active Employee</span>
+            <span className="text-sm font-bold" style={{ color: '#1A237E' }}>Active Employee</span>
           </label>
 
-          <div className="flex justify-end gap-3 pt-6 border-t border-stone-200">
-            <Button type="button" variant="secondary" onClick={() => setIsModalOpen(false)}>Cancel</Button>
+          <div className="flex justify-end gap-3 pt-6 border-t" style={{ borderColor: 'rgba(49,27,146,0.12)' }}>
+            <Button type="button" variant="ghost" onClick={() => setIsModalOpen(false)}>Cancel</Button>
             <Button type="submit" isLoading={isLoading}>Save</Button>
           </div>
         </form>
@@ -182,3 +184,4 @@ export function DeliveryPersonnelList({ initialData }: Props) {
     </>
   );
 }
+

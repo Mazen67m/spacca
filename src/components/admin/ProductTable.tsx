@@ -60,10 +60,10 @@ export function ProductTable({ items, categories }: ProductTableProps) {
 
   return (
     <>
-      <div className="flex flex-col rounded-xl border border-stone-200 bg-white shadow-sm h-full">
-        <div className="flex items-center justify-between border-b border-stone-200 p-4">
+      <div className="flex flex-col rounded-xl border bg-white shadow-sm h-full" style={{ borderColor: 'rgba(49,27,146,0.15)' }}>
+        <div className="flex items-center justify-between border-b p-4" style={{ borderColor: 'rgba(49,27,146,0.12)' }}>
           <div className="relative w-72">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 pointer-events-none" style={{ color: '#311B92' }} />
             <Input
               placeholder="Search products..."
               className="pl-9"
@@ -77,20 +77,20 @@ export function ProductTable({ items, categories }: ProductTableProps) {
         </div>
 
         <div className="overflow-x-auto flex-1">
-          <table className="w-full text-left text-sm text-stone-600">
-            <thead className="bg-stone-50 text-xs font-medium uppercase tracking-wider text-stone-500 border-b border-stone-200">
+          <table className="w-full text-left text-sm">
+            <thead className="text-xs uppercase tracking-wider border-b" style={{ background: '#F9F9F9', borderColor: 'rgba(49,27,146,0.12)', color: '#311B92' }}>
               <tr>
-                <th className="px-6 py-4">Product</th>
-                <th className="px-6 py-4">Category</th>
-                <th className="px-6 py-4">Price</th>
-                <th className="px-6 py-4">Status</th>
-                <th className="px-6 py-4 text-right">Actions</th>
+                <th className="px-6 py-4 font-bold">Product</th>
+                <th className="px-6 py-4 font-bold">Category</th>
+                <th className="px-6 py-4 font-bold">Price</th>
+                <th className="px-6 py-4 font-bold">Status</th>
+                <th className="px-6 py-4 text-right font-bold">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-stone-200 bg-white">
+            <tbody className="divide-y bg-white" style={{ borderColor: 'rgba(49,27,146,0.08)' }}>
               {filteredItems.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="py-8 text-center text-stone-400">
+                  <td colSpan={5} className="py-8 text-center text-xs font-semibold" style={{ color: 'rgba(26,35,126,0.5)' }}>
                     No products found.
                   </td>
                 </tr>
@@ -100,29 +100,29 @@ export function ProductTable({ items, categories }: ProductTableProps) {
                                     || item.images?.[0]?.image_url;
 
                   return (
-                    <tr key={item.id} className="hover:bg-stone-50 transition-colors">
+                    <tr key={item.id} className="hover:bg-[rgba(49,27,146,0.03)] transition-colors">
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-4">
-                          <div className="h-12 w-12 flex-shrink-0 overflow-hidden rounded-lg border border-stone-200 bg-stone-100">
+                          <div className="h-12 w-12 flex-shrink-0 overflow-hidden rounded-lg border bg-[#F9F9F9]" style={{ borderColor: 'rgba(49,27,146,0.12)' }}>
                             {primaryImg ? (
                               <img src={primaryImg} alt="" className="h-full w-full object-cover" />
                             ) : (
-                              <div className="flex h-full items-center justify-center text-stone-400 text-xs">No img</div>
+                              <div className="flex h-full items-center justify-center text-xs font-semibold" style={{ color: 'rgba(26,35,126,0.4)' }}>No img</div>
                             )}
                           </div>
                           <div>
-                            <div className="font-medium text-stone-900">{item.name}</div>
+                            <div className="font-bold" style={{ color: '#1A237E' }}>{item.name}</div>
                             {item.is_featured && (
-                              <span className="text-xs font-semibold text-brand-primary">Featured</span>
+                              <span className="inline-block mt-0.5 rounded-full px-2 py-0.5 text-xs font-bold" style={{ background: '#FFD54F', color: '#311B92' }}>Featured</span>
                             )}
                           </div>
                         </div>
                       </td>
-                      <td className="px-6 py-4">{item.category?.name || 'Uncategorized'}</td>
+                      <td className="px-6 py-4 font-semibold" style={{ color: '#1A237E' }}>{item.category?.name || 'Uncategorized'}</td>
                       <td className="px-6 py-4">
-                        <div className="font-medium text-stone-900">${item.base_price.toFixed(2)}</div>
+                        <div className="font-bold" style={{ color: '#311B92' }}>L.E. {item.base_price.toFixed(2)}</div>
                         {item.discount_percentage > 0 && (
-                          <div className="text-xs text-brand-primary">-{item.discount_percentage}% off</div>
+                          <div className="text-xs font-bold" style={{ color: '#E53935' }}>-{item.discount_percentage}% off</div>
                         )}
                       </td>
                       <td className="px-6 py-4">
@@ -142,7 +142,7 @@ export function ProductTable({ items, categories }: ProductTableProps) {
                           <Button variant="ghost" size="sm" onClick={() => openEdit(item)}>
                             <Edit2 className="h-4 w-4" />
                           </Button>
-                          <Button variant="ghost" size="sm" className="text-red-600 hover:bg-red-50 hover:text-red-700" onClick={() => setItemToDelete(item.id)}>
+                          <Button variant="ghost" size="sm" style={{ color: '#E53935' }} onClick={() => setItemToDelete(item.id)}>
                             <Trash2 className="h-4 w-4" />
                           </Button>
                         </div>
@@ -175,3 +175,4 @@ export function ProductTable({ items, categories }: ProductTableProps) {
     </>
   );
 }
+

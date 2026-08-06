@@ -21,7 +21,7 @@ export function DeliveryBreakdownTable({ orders }: DeliveryBreakdownTableProps) 
 
   if (rows.length === 0) {
     return (
-      <div className="p-8 text-center text-stone-400 text-sm">
+      <div className="p-8 text-center text-xs font-semibold" style={{ color: 'rgba(26,35,126,0.5)' }}>
         No delivered orders in this shift yet.
       </div>
     );
@@ -29,25 +29,25 @@ export function DeliveryBreakdownTable({ orders }: DeliveryBreakdownTableProps) 
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-left text-sm text-stone-600">
-        <thead className="bg-stone-50 text-xs font-medium uppercase tracking-wider text-stone-500 border-b border-stone-200">
+      <table className="w-full text-left text-sm">
+        <thead className="text-xs uppercase tracking-wider border-b" style={{ background: '#F9F9F9', borderColor: 'rgba(49,27,146,0.12)', color: '#311B92' }}>
           <tr>
-            <th className="px-6 py-4">Rider</th>
-            <th className="px-6 py-4">Orders Completed</th>
-            <th className="px-6 py-4">Total Revenue</th>
-            <th className="px-6 py-4">Delivery Fees</th>
-            <th className="px-6 py-4">Avg per Order</th>
+            <th className="px-6 py-4 font-bold">Rider</th>
+            <th className="px-6 py-4 font-bold">Orders Completed</th>
+            <th className="px-6 py-4 font-bold">Total Revenue</th>
+            <th className="px-6 py-4 font-bold">Delivery Fees</th>
+            <th className="px-6 py-4 font-bold">Avg per Order</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-stone-200 bg-white">
+        <tbody className="divide-y bg-white" style={{ borderColor: 'rgba(49,27,146,0.08)' }}>
           {rows.map(([name, data]) => (
-            <tr key={name} className="hover:bg-stone-50 transition-colors">
-              <td className="px-6 py-4 font-medium text-stone-900">{name}</td>
-              <td className="px-6 py-4">{data.orders}</td>
-              <td className="px-6 py-4 font-semibold text-brand-primary">${data.revenue.toFixed(2)}</td>
-              <td className="px-6 py-4">${data.fees.toFixed(2)}</td>
-              <td className="px-6 py-4 text-stone-500">
-                ${data.orders > 0 ? (data.revenue / data.orders).toFixed(2) : '0.00'}
+            <tr key={name} className="hover:bg-[rgba(49,27,146,0.03)] transition-colors">
+              <td className="px-6 py-4 font-bold" style={{ color: '#1A237E' }}>{name}</td>
+              <td className="px-6 py-4 font-bold" style={{ color: '#311B92' }}>{data.orders}</td>
+              <td className="px-6 py-4 font-bold" style={{ color: '#311B92' }}>L.E. {data.revenue.toFixed(2)}</td>
+              <td className="px-6 py-4 font-semibold" style={{ color: '#1A237E' }}>L.E. {data.fees.toFixed(2)}</td>
+              <td className="px-6 py-4 font-semibold" style={{ color: 'rgba(26,35,126,0.7)' }}>
+                L.E. {data.orders > 0 ? (data.revenue / data.orders).toFixed(2) : '0.00'}
               </td>
             </tr>
           ))}
@@ -56,3 +56,4 @@ export function DeliveryBreakdownTable({ orders }: DeliveryBreakdownTableProps) 
     </div>
   );
 }
+

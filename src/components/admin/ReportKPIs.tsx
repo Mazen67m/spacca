@@ -8,8 +8,6 @@ interface ReportKPIsProps {
 
 export function ReportKPIs({ orders }: ReportKPIsProps) {
   const delivered = orders.filter(o => o.status === 'delivered');
-  const cancelled = orders.filter(o => o.status === 'cancelled');
-
   const totalRevenue = delivered.reduce((s, o) => s + (o.total_price || 0), 0);
   const deliveredCount = delivered.length;
   const avgOrderValue = deliveredCount > 0 ? totalRevenue / deliveredCount : 0;
@@ -18,35 +16,31 @@ export function ReportKPIs({ orders }: ReportKPIsProps) {
   const kpis = [
     {
       label: 'Total Revenue',
-      value: `$${totalRevenue.toFixed(2)}`,
+      value: `L.E. ${totalRevenue.toFixed(2)}`,
       icon: DollarSign,
-      color: 'text-brand-primary',
-      bg: 'bg-red-50',
-      iconBg: 'bg-red-100',
+      color: '#311B92',
+      glow: 'rgba(49,27,146,0.08)',
     },
     {
       label: 'Orders Delivered',
       value: deliveredCount.toString(),
       icon: ShoppingBag,
-      color: 'text-brand-secondary',
-      bg: 'bg-green-50',
-      iconBg: 'bg-green-100',
+      color: '#16A34A',
+      glow: 'rgba(22,163,74,0.12)',
     },
     {
       label: 'Avg Order Value',
-      value: `$${avgOrderValue.toFixed(2)}`,
+      value: `L.E. ${avgOrderValue.toFixed(2)}`,
       icon: TrendingUp,
-      color: 'text-blue-600',
-      bg: 'bg-blue-50',
-      iconBg: 'bg-blue-100',
+      color: '#311B92',
+      glow: 'rgba(49,27,146,0.08)',
     },
     {
       label: 'Delivery Fees',
-      value: `$${totalDeliveryFees.toFixed(2)}`,
+      value: `L.E. ${totalDeliveryFees.toFixed(2)}`,
       icon: Truck,
-      color: 'text-purple-600',
-      bg: 'bg-purple-50',
-      iconBg: 'bg-purple-100',
+      color: '#311B92',
+      glow: 'rgba(49,27,146,0.08)',
     },
   ];
 
@@ -55,17 +49,18 @@ export function ReportKPIs({ orders }: ReportKPIsProps) {
       {kpis.map((kpi) => {
         const Icon = kpi.icon;
         return (
-          <div key={kpi.label} className={`rounded-2xl ${kpi.bg} border border-stone-200 p-5`}>
+          <div key={kpi.label} className="rounded-xl bg-white border p-5 shadow-sm" style={{ borderColor: 'rgba(49,27,146,0.15)' }}>
             <div className="flex items-center justify-between mb-3">
-              <span className="text-sm font-medium text-stone-600">{kpi.label}</span>
-              <div className={`rounded-lg ${kpi.iconBg} p-2`}>
-                <Icon className={`h-4 w-4 ${kpi.color}`} />
+              <span className="text-xs font-bold" style={{ color: '#1A237E' }}>{kpi.label}</span>
+              <div className="rounded-lg p-2" style={{ background: kpi.glow }}>
+                <Icon className="h-4 w-4" style={{ color: kpi.color }} />
               </div>
             </div>
-            <div className={`text-3xl font-bold ${kpi.color}`}>{kpi.value}</div>
+            <div className="text-2xl font-bold" style={{ color: kpi.color, fontFamily: 'Fredoka One, sans-serif' }}>{kpi.value}</div>
           </div>
         );
       })}
     </div>
   );
 }
+

@@ -99,12 +99,12 @@ export default async function ReportsPage({
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-6">
             <div>
               <div className="text-xs text-stone-500 mb-1">Opening Cash</div>
-              <div className="text-xl font-bold text-stone-900">${targetShift.opening_cash.toFixed(2)}</div>
+              <div className="text-xl font-bold text-stone-900">L.E. {targetShift.opening_cash.toFixed(2)}</div>
             </div>
             <div>
               <div className="text-xs text-stone-500 mb-1">Closing Cash</div>
               <div className="text-xl font-bold text-stone-900">
-                {targetShift.closing_cash != null ? `$${targetShift.closing_cash.toFixed(2)}` : '—'}
+                {targetShift.closing_cash != null ? `L.E. ${targetShift.closing_cash.toFixed(2)}` : '—'}
               </div>
             </div>
             <div>

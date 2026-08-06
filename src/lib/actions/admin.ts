@@ -13,6 +13,13 @@ export async function createMenuItem(formData: FormData) {
   const base_price = parseFloat(formData.get('base_price') as string);
   const category_id = formData.get('category_id') as string;
 
+  // Parse options JSONB (variations + add-ons)
+  let options: any = null;
+  const optionsJson = formData.get('options') as string | null;
+  if (optionsJson) {
+    try { options = JSON.parse(optionsJson); } catch (_) { options = null; }
+  }
+
   const itemData = {
     name,
     slug,
@@ -27,6 +34,7 @@ export async function createMenuItem(formData: FormData) {
     is_available: formData.get('is_available') === 'true',
     is_featured: formData.get('is_featured') === 'true',
     featured_until: formData.get('featured_until') as string || null,
+    options,
   };
 
   const { data: item, error: itemError } = await supabase
@@ -66,6 +74,13 @@ export async function updateMenuItem(id: string, formData: FormData) {
   const base_price = parseFloat(formData.get('base_price') as string);
   const category_id = formData.get('category_id') as string;
 
+  // Parse options JSONB (variations + add-ons)
+  let options: any = null;
+  const optionsJson = formData.get('options') as string | null;
+  if (optionsJson) {
+    try { options = JSON.parse(optionsJson); } catch (_) { options = null; }
+  }
+
   const itemData = {
     name,
     category_id,
@@ -79,6 +94,7 @@ export async function updateMenuItem(id: string, formData: FormData) {
     is_available: formData.get('is_available') === 'true',
     is_featured: formData.get('is_featured') === 'true',
     featured_until: formData.get('featured_until') as string || null,
+    options,
   };
 
   const { error } = await supabase
