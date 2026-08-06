@@ -1,10 +1,11 @@
 /* ============================================
-   SPACCA — Global Styles & Design System
+   ON PUBLIC — Global Styles & Design System
    Tailwind v4 (@theme token approach)
+   Burger Planet / كوكب البرجر
    ============================================ */
 
 /* 1. Google Fonts — MUST be first @import */
-@import url("https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;1,14..32,400&family=Playfair+Display:wght@600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Fredoka+One&family=Cairo:wght@400;500;600;700;800;900&family=Inter:ital,opsz,wght@0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;1,14..32,400&display=swap");
 
 /* 2. Tailwind base */
 @import "tailwindcss";
@@ -14,30 +15,69 @@
    ============================================ */
 
 @theme {
-  /* --- Brand Palette (Spacca Red) --- */
-  --color-brand-50:  #fef2f2;
-  --color-brand-100: #fee2e2;
-  --color-brand-200: #fecaca;
-  --color-brand-300: #fca5a5;
-  --color-brand-400: #f87171;
-  --color-brand-500: #e32322; /* Logo Red */
-  --color-brand-600: #dc2626;
-  --color-brand-700: #b91c1c;
-  --color-brand-800: #991b1b;
-  --color-brand-900: #7f1d1d;
+  /* ── Official Brand Colors ──────────────────────────────── */
+  --color-brand-yellow:    #FFD54F;
+  --color-brand-purple:    #311B92;
+  --color-brand-red:       #E53935;
+  --color-brand-parchment: #F9F9F9;
+  --color-brand-navy:      #1A237E;
 
-  /* Aliases used in components */
-  --color-brand-primary: var(--color-brand-500);
-  --color-brand-secondary: #009246; /* Logo Green from flag */
+  /* ── Extended shades ───────────────────────────────────── */
+  --color-brand-yellow-dark:  #FFC107;
+  --color-brand-red-dark:     #C62828;
+  --color-brand-purple-light: rgba(49,27,146,0.10);
 
-  /* --- Semantic State Colors --- */
-  --color-success: #009246;   /* Delivered / OK  */
-  --color-warning: #d97706;   /* Preparing       */
-  --color-error:   #e32322;   /* Cancelled / Err */
+  /* ── Legacy & Semantic Aliases for Compatibility ───────── */
+  --color-space-black:   #F9F9F9;
+  --color-cosmic-card:   #FFFFFF;
+  --color-cosmic-deeper: #F3F4F6;
 
-  /* --- Typography --- */
-  --font-sans:    "Inter", system-ui, sans-serif;
-  --font-display: "Playfair Display", Georgia, serif;
+  --color-neon-purple:   #311B92;
+  --color-neon-pink:     #E53935;
+  --color-neon-yellow:   #FFD54F;
+  --color-neon-cyan:     #311B92;
+
+  --color-cheese:        #E53935;
+  --color-crispy:        #FFD54F;
+
+  --color-success:       #16A34A;
+  --color-warning:       #FFD54F;
+  --color-error:         #E53935;
+
+  --color-text-bright:   #1A237E;
+  --color-text-subtle:   #311B92;
+  --color-text-dim:      rgba(26,35,126,0.6);
+
+  --color-background:    #F9F9F9;
+  --color-foreground:    #1A237E;
+
+  --color-brand-primary:   #311B92;
+  --color-brand-secondary: #E53935;
+
+  /* Named scale aliases — purple range */
+  --color-brand-50:  #ede7f6;
+  --color-brand-100: #d1c4e9;
+  --color-brand-200: #b39ddb;
+  --color-brand-300: #9575cd;
+  --color-brand-400: #7e57c2;
+  --color-brand-500: #311B92;
+  --color-brand-600: #283593;
+  --color-brand-700: #1a237e;
+  --color-brand-800: #0d47a1;
+  --color-brand-900: #0a3069;
+
+  /* ── Typography ─────────────────────────────────────────── */
+  --font-display:  "Fredoka One", system-ui, sans-serif;
+  --font-heading:  "Fredoka One", system-ui, sans-serif;
+  --font-arabic:   "Cairo", system-ui, sans-serif;
+  --font-sans:     "Inter", system-ui, sans-serif;
+
+  /* ── Border Radii ──────────────────────────────────────── */
+  --radius-sm:   8px;
+  --radius-md:   14px;
+  --radius-lg:   20px;
+  --radius-xl:   28px;
+  --radius-pill: 9999px;
 }
 
 /* ============================================
@@ -45,8 +85,16 @@
    ============================================ */
 
 :root {
-  --background: #e6e9d8;   /* Sage green from logo background */
-  --foreground: #4a4a4a;   /* Charcoal from SPACCA text */
+  --background: #F9F9F9;
+  --foreground: #1A237E;
+
+  /* Shadow / Glow tokens */
+  --glow-purple:  0 0 20px rgba(49, 27, 146, 0.35), 0 0 40px rgba(49, 27, 146, 0.15);
+  --glow-yellow:  0 0 18px rgba(255, 213, 79, 0.6),  0 0 36px rgba(255, 213, 79, 0.25);
+  --glow-red:     0 0 14px rgba(229, 57, 53, 0.45),  0 0 28px rgba(229, 57, 53, 0.2);
+  --glow-pink:    0 0 14px rgba(229, 57, 53, 0.45),  0 0 28px rgba(229, 57, 53, 0.2);
+  --glow-cyan:    0 0 18px rgba(49, 27, 146, 0.3);
+  --glass-shadow: 0 8px 32px rgba(49, 27, 146, 0.12);
 }
 
 *,
@@ -67,14 +115,155 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Scrollbar styling — light parchment with purple thumb */
+::-webkit-scrollbar        { width: 6px; height: 6px; }
+::-webkit-scrollbar-track  { background: #F9F9F9; }
+::-webkit-scrollbar-thumb  { background: rgba(49, 27, 146, 0.3); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(49, 27, 146, 0.6); }
+
+/* Visual Focus Rings */
+*:focus-visible {
+  outline: 2px solid rgba(49, 27, 146, 0.7);
+  outline-offset: 2px;
+}
+
 /* Utility: hide scrollbar but keep scroll ability */
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-/* Utility: two-line text clamp (used in MenuCard) */
+/* Utility: two-line text clamp */
 .line-clamp-2 {
   overflow: hidden;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
+
+/* ============================================
+   Animation Keyframes
+   ============================================ */
+
+@keyframes neon-pulse {
+  0%, 100% { box-shadow: 0 0 10px rgba(49, 27, 146, 0.3), 0 0 20px rgba(49, 27, 146, 0.15); }
+  50%       { box-shadow: 0 0 20px rgba(49, 27, 146, 0.6), 0 0 40px rgba(49, 27, 146, 0.3); }
+}
+
+@keyframes neon-text-pulse {
+  0%, 100% { text-shadow: 0 0 10px rgba(49, 27, 146, 0.5), 0 0 20px rgba(49, 27, 146, 0.2); }
+  50%       { text-shadow: 0 0 20px rgba(49, 27, 146, 0.9), 0 0 40px rgba(229, 57, 53, 0.3); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-8px); }
+}
+
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes cosmic-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+@keyframes cosmic-spin-reverse {
+  from { transform: rotate(360deg); }
+  to   { transform: rotate(0deg); }
+}
+
+@keyframes glow-border {
+  0%, 100% { border-color: rgba(49, 27, 146, 0.2); }
+  50%       { border-color: rgba(49, 27, 146, 0.6); }
+}
+
+@keyframes shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position:  200% center; }
+}
+
+@keyframes ping-soft {
+  75%, 100% { transform: scale(1.8); opacity: 0; }
+}
+
+/* ============================================
+   Utility & Brand Effect Classes
+   ============================================ */
+
+/* Glow utilities */
+.neon-glow-purple { box-shadow: var(--glow-purple); }
+.neon-glow-yellow { box-shadow: var(--glow-yellow); }
+.neon-glow-pink   { box-shadow: var(--glow-red); }
+
+.neon-text-purple {
+  color: #311B92;
+  text-shadow: 0 0 10px rgba(49, 27, 146, 0.4);
+}
+.neon-text-yellow {
+  color: #311B92;
+  text-shadow: 0 0 10px rgba(255, 213, 79, 0.5);
+}
+
+/* Glassmorphism card */
+.glass-card {
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid rgba(49, 27, 146, 0.15);
+}
+
+/* Cosmic gradient border */
+.cosmic-border {
+  border: 1px solid rgba(49, 27, 146, 0.2);
+  animation: glow-border 3s ease-in-out infinite;
+}
+
+/* Gradient text */
+.gradient-text {
+  background: linear-gradient(135deg, #311B92 0%, #E53935 50%, #FFD54F 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Primary neon gradient background */
+.neon-gradient-bg {
+  background: linear-gradient(135deg, #311B92 0%, #E53935 100%);
+}
+
+/* Animation utilities */
+.animate-float       { animation: float 3s ease-in-out infinite; }
+.animate-fade-in-up  { animation: fade-in-up 0.6s ease-out forwards; }
+.animate-fade-in     { animation: fade-in 0.5s ease-out forwards; }
+.animate-neon-pulse  { animation: neon-pulse 2s ease-in-out infinite; }
+.animate-neon-text   { animation: neon-text-pulse 2s ease-in-out infinite; }
+.animate-cosmic-spin { animation: cosmic-spin 8s linear infinite; }
+
+/* Shimmer skeleton */
+.shimmer {
+  background: linear-gradient(90deg, #F9F9F9 25%, rgba(49,27,146,0.06) 50%, #F9F9F9 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.8s infinite;
+}
+
+/* Scroll fade-in (JS-controlled, adds class) */
+.scroll-fade { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease; }
+.scroll-fade.visible { opacity: 1; transform: translateY(0); }
+
+/* Safety net: show all scroll-fade elements immediately when motion is reduced
+   or when JS has not yet had a chance to run (prevents permanent invisible menu) */
+@media (prefers-reduced-motion: reduce) {
+  .scroll-fade,
+  .scroll-fade.visible {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+

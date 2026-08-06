@@ -2,7 +2,7 @@ import { type NextRequest } from 'next/server';
 import { updateSession } from '@/lib/supabase/middleware';
 
 /**
- * Next.js 16 Proxy (replaces deprecated "middleware" convention)
+ * Next.js 16 Proxy
  * Runs on every request matching the `config.matcher` pattern.
  * Handles Supabase session refresh + /admin route protection.
  */

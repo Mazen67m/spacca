@@ -24,7 +24,7 @@ export function ProductImageCarousel({ images, alt = 'Product image' }: Props) {
   }, [autoplay, images.length]);
 
   if (!images.length) {
-    return <div className="aspect-[4/3] bg-stone-200" />;
+    return <div className="aspect-[4/3] rounded-2xl bg-stone-100" />;
   }
 
   const goToPrev = () => {
@@ -39,7 +39,8 @@ export function ProductImageCarousel({ images, alt = 'Product image' }: Props) {
 
   return (
     <div
-      className="group relative aspect-[4/3] overflow-hidden rounded-2xl bg-stone-100"
+      className="group relative aspect-[4/3] overflow-hidden rounded-2xl"
+      style={{ background: '#F9F9F9', border: '1.5px solid rgba(49,27,146,0.12)' }}
       onMouseEnter={() => setAutoplay(false)}
       onMouseLeave={() => setAutoplay(true)}
     >
@@ -62,21 +63,23 @@ export function ProductImageCarousel({ images, alt = 'Product image' }: Props) {
         <>
           <button
             onClick={goToPrev}
-            className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-black/50 p-2 text-white opacity-0 transition-opacity group-hover:opacity-100"
+            className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full p-2 text-white opacity-0 transition-opacity group-hover:opacity-100"
+            style={{ background: 'rgba(49,27,146,0.7)', backdropFilter: 'blur(4px)' }}
             aria-label="Previous image"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
           <button
             onClick={goToNext}
-            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-black/50 p-2 text-white opacity-0 transition-opacity group-hover:opacity-100"
+            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-2 text-white opacity-0 transition-opacity group-hover:opacity-100"
+            style={{ background: 'rgba(49,27,146,0.7)', backdropFilter: 'blur(4px)' }}
             aria-label="Next image"
           >
             <ChevronRight className="h-5 w-5" />
           </button>
 
           {/* Dots */}
-          <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1">
+          <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5">
             {images.map((_, idx) => (
               <button
                 key={idx}
@@ -84,9 +87,12 @@ export function ProductImageCarousel({ images, alt = 'Product image' }: Props) {
                   setCurrent(idx);
                   setAutoplay(false);
                 }}
-                className={`h-2 w-2 rounded-full transition-all ${
-                  idx === current ? 'bg-white' : 'bg-white/50'
+                className={`h-2 rounded-full transition-all ${
+                  idx === current ? 'w-5' : 'w-2'
                 }`}
+                style={{
+                  background: idx === current ? '#311B92' : 'rgba(49,27,146,0.3)',
+                }}
                 aria-label={`Go to image ${idx + 1}`}
               />
             ))}
@@ -96,3 +102,4 @@ export function ProductImageCarousel({ images, alt = 'Product image' }: Props) {
     </div>
   );
 }
+

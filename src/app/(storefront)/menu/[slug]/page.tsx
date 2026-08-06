@@ -31,11 +31,20 @@ export default async function ProductPage({ params }: Props) {
         <div>
           <div className="mb-4">
             {item.category && (
-              <p className="text-sm font-medium text-brand-secondary">
+              <p className="text-sm font-medium" style={{ color: '#E53935', fontFamily: 'Inter, sans-serif' }}>
                 {typeof item.category === 'object' ? item.category.name : 'Menu Item'}
               </p>
             )}
-            <h1 className="font-heading text-4xl font-bold text-brand-secondary">
+            <h1
+              style={{
+                fontFamily: 'Fredoka One, sans-serif',
+                fontSize: 'clamp(1.75rem, 4vw, 2.5rem)',
+                fontWeight: 400,
+                color: '#1A237E',
+                lineHeight: 1.15,
+                marginTop: 4,
+              }}
+            >
               {item.name}
             </h1>
           </div>
@@ -47,19 +56,24 @@ export default async function ProductPage({ params }: Props) {
           )}
 
           {item.description && (
-            <p className="mb-6 text-lg text-stone-600">{item.description}</p>
+            <p
+              className="mb-6 text-lg"
+              style={{ color: 'rgba(26,35,126,0.65)', fontFamily: 'Cairo, sans-serif', lineHeight: 1.65 }}
+            >
+              {item.description}
+            </p>
           )}
 
           {/* Price */}
           <div className="mb-8">
             <div className="flex items-baseline gap-3">
               <span className="font-heading text-3xl font-bold text-brand-primary">
-                ${displayPrice.toFixed(2)}
+                L.E. {displayPrice.toFixed(2)}
               </span>
               {item.discount_percentage > 0 && (
                 <>
                   <span className="text-lg text-stone-400 line-through">
-                    ${item.base_price.toFixed(2)}
+                    L.E. {item.base_price.toFixed(2)}
                   </span>
                   <span className="rounded-full bg-red-100 px-3 py-1 text-sm font-bold text-red-600">
                     {item.discount_percentage}% OFF
@@ -69,7 +83,7 @@ export default async function ProductPage({ params }: Props) {
             </div>
           </div>
 
-          {/* Add to Cart */}
+          {/* Add to Cart / Configurator */}
           <AddToCartButton item={item} />
 
           {/* Additional Info Grid */}

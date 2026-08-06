@@ -38,7 +38,11 @@ export default function CheckoutPage() {
 
   const deliveryFee = selectedZone?.fee ?? 0;
   const discountAmt = items.reduce((s, i) => s + (i.base_price * i.discount_percentage * i.qty) / 100, 0);
-  const subtotalAmt = items.reduce((s, i) => s + i.base_price * i.qty, 0);
+  const subtotalAmt = items.reduce((s, i) => {
+    const varDelta = i.variation_price_delta ?? 0;
+    const addonSum = (i.selected_addons ?? []).reduce((a, b) => a + b.price, 0);
+    return s + (i.base_price + varDelta + addonSum) * i.qty;
+  }, 0);
   const total = subtotalAmt - discountAmt + deliveryFee;
 
   const handleSubmit = async (formData: {
@@ -106,7 +110,7 @@ export default function CheckoutPage() {
                     }`}
                   >
                     <span>{zone.name}</span>
-                    <span className="font-bold">${zone.fee.toFixed(2)}</span>
+                    <span className="font-bold">L.E. {zone.fee.toFixed(2)}</span>
                   </button>
                 ))}
               </div>
@@ -125,13 +129,32 @@ export default function CheckoutPage() {
 
           <div className="mb-6 space-y-3 border-b border-stone-200 pb-4">
             {items.map((item) => {
-              const itemSubtotal = item.base_price * item.qty;
-              const itemDiscount = (item.base_price * item.discount_percentage * item.qty) / 100;
-              const itemTotal = itemSubtotal - itemDiscount;
+              const varDelta = item.variation_price_delta ?? 0;
+              const addonTotal = (item.selected_addons ?? []).reduce((s, a) => s + a.price, 0);
+              const unitPrice = item.base_price + varDelta + addonTotal;
+              const unitDiscount = (item.base_price * item.discount_percentage) / 100;
+              const itemTotal = (unitPrice - unitDiscount) * item.qty;
               return (
-                <div key={item.id} className="flex justify-between text-sm">
-                  <span className="text-stone-600">{item.name} × {item.qty}</span>
-                  <span className="font-medium text-brand-secondary">${itemTotal.toFixed(2)}</span>
+                <div key={item._cart_key ?? item.id} className="text-sm">
+                  <div className="flex justify-between">
+                    <span className="text-stone-600 font-medium">{item.name} × {item.qty}</span>
+                    <span className="font-medium text-brand-secondary">L.E. {itemTotal.toFixed(2)}</span>
+                  </div>
+                  {/* Variation & add-on tags */}
+                  {(item.selected_variation || (item.selected_addons?.length ?? 0) > 0) && (
+                    <div className="mt-1 flex flex-wrap gap-1 pl-1">
+                      {item.selected_variation && (
+                        <span className="rounded-full bg-red-50 border border-red-100 px-2 py-0.5 text-xs font-medium text-brand-primary">
+                          {item.selected_variation}
+                        </span>
+                      )}
+                      {item.selected_addons?.map((a) => (
+                        <span key={a.name} className="rounded-full bg-stone-100 border border-stone-200 px-2 py-0.5 text-xs text-stone-600">
+                          + {a.name}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
               );
             })}
@@ -140,24 +163,24 @@ export default function CheckoutPage() {
           <div className="space-y-2 text-sm">
             <div className="flex justify-between text-stone-600">
               <span>Subtotal</span>
-              <span>${subtotalAmt.toFixed(2)}</span>
+              <span>L.E. {subtotalAmt.toFixed(2)}</span>
             </div>
             {discountAmt > 0 && (
               <div className="flex justify-between text-green-600">
                 <span>Discount</span>
-                <span>-${discountAmt.toFixed(2)}</span>
+                <span>-L.E. {discountAmt.toFixed(2)}</span>
               </div>
             )}
             <div className="flex justify-between text-stone-600">
               <span>Delivery {selectedZone ? `(${selectedZone.name})` : ''}</span>
-              <span>${deliveryFee.toFixed(2)}</span>
+              <span>L.E. {deliveryFee.toFixed(2)}</span>
             </div>
           </div>
 
           <div className="mt-4 border-t border-stone-200 pt-4">
             <div className="flex justify-between font-heading text-lg font-bold text-brand-secondary">
               <span>Total</span>
-              <span>${total.toFixed(2)}</span>
+              <span>L.E. {total.toFixed(2)}</span>
             </div>
           </div>
 

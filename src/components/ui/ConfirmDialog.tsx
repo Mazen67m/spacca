@@ -30,12 +30,12 @@ export function ConfirmDialog({
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={title}>
       <div className="space-y-6">
-        <p className="text-sm text-stone-500">{message}</p>
+        <p className="text-sm font-medium" style={{ color: '#1A237E' }}>{message}</p>
         
         <div className="flex justify-end gap-3">
           <Button
             type="button"
-            variant="secondary"
+            variant="ghost"
             onClick={onClose}
             disabled={isLoading}
           >
@@ -54,3 +54,4 @@ export function ConfirmDialog({
     </Modal>
   );
 }
+

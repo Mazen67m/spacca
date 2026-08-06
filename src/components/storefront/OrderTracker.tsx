@@ -9,8 +9,8 @@ const STEPS = [
   { status: 'pending',          icon: ShoppingBag,   label: 'Order Received',     desc: 'We have your order and are reviewing it.' },
   { status: 'confirmed',        icon: CheckCircle2,  label: 'Order Confirmed',     desc: 'Great news! Your order has been confirmed.' },
   { status: 'ready',            icon: PackageCheck,  label: 'Ready for Delivery',  desc: 'Your order is packed and ready to go.' },
-  { status: 'out_for_delivery', icon: Bike,          label: 'On the Way',          desc: 'Your rider is heading to you right now!' },
-  { status: 'delivered',        icon: CheckCircle2,  label: 'Delivered',           desc: 'Enjoy your meal! 🎉' },
+  { status: 'out_for_delivery', icon: Bike,          label: 'On the Way',          desc: 'Your rider is heading to you right now! 🚀' },
+  { status: 'delivered',        icon: CheckCircle2,  label: 'Delivered',           desc: 'Enjoy your meal! 🎉🪐' },
 ];
 
 const STATUS_INDEX: Record<string, number> = {
@@ -18,7 +18,7 @@ const STATUS_INDEX: Record<string, number> = {
 };
 
 const TERMINAL_STATUSES = new Set(['delivered', 'cancelled']);
-const POLL_INTERVAL_MS = 10_000; // poll every 10 s as a Realtime fallback
+const POLL_INTERVAL_MS = 10_000;
 
 interface Props {
   orderId: string;
@@ -29,13 +29,10 @@ interface Props {
 export function OrderTracker({ orderId, initialStatus, orderNumber }: Props) {
   const [status, setStatus] = useState(initialStatus);
   const [justChanged, setJustChanged] = useState(false);
-  // Keep a mutable ref so the Realtime/poll callbacks always read the latest value
-  // without needing to be in the dependency array (avoids stale-closure bug).
   const statusRef = useRef(initialStatus);
 
   const currentStep = STATUS_INDEX[status] ?? 0;
 
-  /** Apply a new status from Realtime or polling */
   const applyStatus = (newStatus: string) => {
     if (!newStatus || newStatus === statusRef.current) return;
     statusRef.current = newStatus;
@@ -43,7 +40,6 @@ export function OrderTracker({ orderId, initialStatus, orderNumber }: Props) {
     setJustChanged(true);
     setTimeout(() => setJustChanged(false), 3000);
 
-    // Browser push notification
     if (
       typeof window !== 'undefined' &&
       'Notification' in window &&
@@ -51,7 +47,7 @@ export function OrderTracker({ orderId, initialStatus, orderNumber }: Props) {
     ) {
       const step = STEPS[STATUS_INDEX[newStatus]];
       if (step) {
-        new Notification(`SPACCA — Order ${orderNumber}`, {
+        new Notification(`On Public — Order ${orderNumber}`, {
           body: `${step.label}: ${step.desc}`,
           icon: '/favicon.ico',
         });
@@ -59,50 +55,29 @@ export function OrderTracker({ orderId, initialStatus, orderNumber }: Props) {
     }
   };
 
-  // ── Notification permission request ──────────────────────────────────────────
   useEffect(() => {
-    if (
-      typeof window !== 'undefined' &&
-      'Notification' in window &&
-      Notification.permission === 'default'
-    ) {
+    if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'default') {
       Notification.requestPermission();
     }
   }, []);
 
-  // ── Realtime subscription + polling fallback ──────────────────────────────────
-  // Empty deps: subscribe exactly once for the lifetime of this component.
-  // statusRef lets callbacks always read the current status without being stale.
   useEffect(() => {
     const supabase = createSupabaseBrowserClient();
 
-    // ── Polling fallback ──────────────────────────────────────────────────────
     const poll = async () => {
-      // Stop polling once the order has reached a terminal state
       if (TERMINAL_STATUSES.has(statusRef.current)) return;
       try {
-        const { data } = await supabase
-          .from('orders')
-          .select('status')
-          .eq('id', orderId)
-          .single();
+        const { data } = await supabase.from('orders').select('status').eq('id', orderId).single();
         if (data?.status) applyStatus(data.status);
-      } catch {
-        // Silently ignore network errors during polling
-      }
+      } catch { /* silent */ }
     };
 
     const pollTimer = setInterval(poll, POLL_INTERVAL_MS);
 
-    // ── Realtime subscription ─────────────────────────────────────────────────
     const channel = supabase
       .channel(`order-track-${orderId}`)
-      .on(
-        'postgres_changes',
-        { event: 'UPDATE', schema: 'public', table: 'orders', filter: `id=eq.${orderId}` },
-        (payload) => {
-          applyStatus(payload.new.status as string);
-        }
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'orders', filter: `id=eq.${orderId}` },
+        (payload: any) => applyStatus(payload.new.status as string)
       )
       .subscribe();
 
@@ -110,16 +85,39 @@ export function OrderTracker({ orderId, initialStatus, orderNumber }: Props) {
       clearInterval(pollTimer);
       supabase.removeChannel(channel);
     };
-  }, [orderId, orderNumber]); // orderId & orderNumber are stable — never cause a re-subscribe
+  }, [orderId, orderNumber]);
 
-  // ── Cancelled state ───────────────────────────────────────────────────────────
+  // Cancelled state
   if (status === 'cancelled') {
     return (
-      <div className="rounded-xl border border-red-200 bg-red-50 p-8 text-center">
-        <p className="text-2xl mb-2">😔</p>
-        <h2 className="font-bold text-red-800 text-lg">Order Cancelled</h2>
-        <p className="text-red-600 text-sm mt-1">This order has been cancelled. Please contact us for assistance.</p>
-        <Link href="/" className="mt-4 inline-block rounded-full bg-brand-secondary px-6 py-2 text-sm font-medium text-white">Go back home</Link>
+      <div
+        className="rounded-xl p-8 text-center"
+        style={{
+          background: '#FFFFFF',
+          border: '1.5px solid rgba(229,57,53,0.3)',
+          boxShadow: '0 4px 16px rgba(229,57,53,0.08)',
+        }}
+      >
+        <p className="text-3xl mb-3">😔</p>
+        <h2
+          className="font-bold text-lg mb-1"
+          style={{ color: '#E53935', fontFamily: 'Fredoka One, sans-serif', fontSize: 20 }}
+        >
+          Order Cancelled
+        </h2>
+        <p className="text-sm mb-4" style={{ color: 'rgba(26,35,126,0.6)' }}>
+          This order has been cancelled. Please contact us for assistance.
+        </p>
+        <Link
+          href="/"
+          className="inline-block rounded-full px-6 py-2.5 text-sm font-bold text-white transition-all"
+          style={{
+            background: '#E53935',
+            boxShadow: '0 0 14px rgba(229,57,53,0.4)',
+          }}
+        >
+          🪐 Back to Menu
+        </Link>
       </div>
     );
   }
@@ -128,22 +126,45 @@ export function OrderTracker({ orderId, initialStatus, orderNumber }: Props) {
     <div className="space-y-6">
       {/* Status flash banner */}
       {justChanged && (
-        <div className="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-800 animate-pulse">
-          ✅ {STEPS[currentStep]?.label} — {STEPS[currentStep]?.desc}
+        <div
+          className="rounded-xl px-4 py-3 text-sm font-bold animate-neon-pulse"
+          style={{
+            background: 'rgba(49,27,146,0.08)',
+            border: '1.5px solid rgba(49,27,146,0.3)',
+            color: '#311B92',
+          }}
+        >
+          🌟 {STEPS[currentStep]?.label} — {STEPS[currentStep]?.desc}
         </div>
       )}
 
       {/* Progress stepper card */}
-      <div className="rounded-xl border border-stone-200 bg-white p-6 shadow-sm">
+      <div
+        className="rounded-xl p-6"
+        style={{
+          background: '#FFFFFF',
+          border: '1.5px solid rgba(49,27,146,0.15)',
+          boxShadow: '0 4px 16px rgba(49,27,146,0.06)',
+        }}
+      >
         {/* Header row */}
         <div className="flex items-center justify-between mb-2">
-          <span className="text-sm text-stone-500">
-            Order <span className="font-semibold text-stone-800">{orderNumber}</span>
+          <span className="text-sm font-medium" style={{ color: 'rgba(26,35,126,0.6)' }}>
+            Order{' '}
+            <span className="font-bold" style={{ color: '#311B92' }}>
+              {orderNumber}
+            </span>
           </span>
-          <span className="flex items-center gap-1.5 text-xs text-stone-400">
+          <span className="flex items-center gap-1.5 text-xs font-bold" style={{ color: '#16A34A' }}>
             <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500" />
+              <span
+                className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75"
+                style={{ background: '#16A34A' }}
+              />
+              <span
+                className="relative inline-flex rounded-full h-2 w-2"
+                style={{ background: '#16A34A' }}
+              />
             </span>
             Live tracking
           </span>
@@ -156,44 +177,72 @@ export function OrderTracker({ orderId, initialStatus, orderNumber }: Props) {
             const done    = i < currentStep;
             const active  = i === currentStep;
             const pending = i > currentStep;
+
             return (
               <div key={step.status} className="flex gap-4">
                 {/* Connector + dot */}
                 <div className="flex flex-col items-center">
-                  <div className={`flex h-9 w-9 items-center justify-center rounded-full border-2 transition-all duration-500 ${
-                    done   ? 'border-green-500 bg-green-500' :
-                    active ? 'border-brand-secondary bg-brand-secondary' :
-                             'border-stone-200 bg-white'
-                  }`}>
+                  <div
+                    className="flex h-9 w-9 items-center justify-center rounded-full transition-all duration-500"
+                    style={
+                      done
+                        ? { border: '2px solid #16A34A', background: '#16A34A' }
+                        : active
+                        ? {
+                            border: '2px solid #311B92',
+                            background: 'rgba(49,27,146,0.12)',
+                            boxShadow: '0 0 16px rgba(49,27,146,0.25)',
+                          }
+                        : { border: '1.5px solid rgba(49,27,146,0.15)', background: '#F9F9F9' }
+                    }
+                  >
                     {done ? (
                       <CheckCircle2 className="h-4 w-4 text-white" />
                     ) : active ? (
-                      <Icon className="h-4 w-4 text-white" />
+                      <Icon className="h-4 w-4" style={{ color: '#311B92' }} />
                     ) : (
-                      <Icon className="h-4 w-4 text-stone-300" />
+                      <Icon className="h-4 w-4" style={{ color: 'rgba(26,35,126,0.3)' }} />
                     )}
                   </div>
                   {i < STEPS.length - 1 && (
-                    <div className={`w-0.5 flex-1 my-1 min-h-[1.5rem] transition-colors duration-500 ${done ? 'bg-green-400' : 'bg-stone-200'}`} />
+                    <div
+                      className="w-0.5 flex-1 my-1 min-h-[1.5rem] transition-colors duration-500"
+                      style={{
+                        background: done
+                          ? 'linear-gradient(to bottom, #16A34A, rgba(22,163,74,0.3))'
+                          : 'rgba(49,27,146,0.12)',
+                      }}
+                    />
                   )}
                 </div>
 
                 {/* Label */}
-                <div className={`pb-4 pt-1.5 flex-1 transition-opacity duration-300 ${pending ? 'opacity-40' : ''}`}>
-                  <p className={`font-semibold text-sm ${
-                    active ? 'text-brand-secondary' :
-                    done   ? 'text-green-700' :
-                             'text-stone-400'
-                  }`}>
+                <div
+                  className="pb-4 pt-1.5 flex-1 transition-opacity duration-300"
+                  style={{ opacity: pending ? 0.4 : 1 }}
+                >
+                  <p
+                    className="font-bold text-sm"
+                    style={{
+                      color: active ? '#311B92' : done ? '#16A34A' : 'rgba(26,35,126,0.4)',
+                      fontFamily: 'Inter, sans-serif',
+                    }}
+                  >
                     {step.label}
                     {active && (
-                      <span className="ml-2 inline-flex items-center gap-1 text-xs font-normal text-stone-400">
-                        <Loader2 className="h-3 w-3 animate-spin" />waiting…
+                      <span
+                        className="ml-2 inline-flex items-center gap-1 text-xs font-semibold"
+                        style={{ color: '#311B92' }}
+                      >
+                        <Loader2 className="h-3 w-3 animate-spin" />
+                        waiting…
                       </span>
                     )}
                   </p>
                   {(active || done) && (
-                    <p className="text-xs text-stone-500 mt-0.5">{step.desc}</p>
+                    <p className="text-xs mt-0.5 font-medium" style={{ color: 'rgba(26,35,126,0.65)' }}>
+                      {step.desc}
+                    </p>
                   )}
                 </div>
               </div>
@@ -202,9 +251,10 @@ export function OrderTracker({ orderId, initialStatus, orderNumber }: Props) {
         </div>
       </div>
 
-      <p className="text-center text-xs text-stone-400">
+      <p className="text-center text-xs font-semibold" style={{ color: 'rgba(26,35,126,0.6)' }}>
         💵 Cash on Delivery — Pay when your order arrives
       </p>
     </div>
   );
 }
+
